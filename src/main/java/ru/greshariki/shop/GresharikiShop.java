@@ -12,6 +12,14 @@ public class GresharikiShop extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+
+        if (!EconomyHook.setup()) {
+            getLogger().warning("Vault или плагин экономики не найден — GresharikiShop отключён!");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        getLogger().info("Экономика подключена через Vault!");
+
         manager = new ShopManager(this);
         getServer().getPluginManager().registerEvents(new ShopListener(manager), this);
         getLogger().info("GresharikiShop включён! Команды: /shop, /balance");
@@ -19,7 +27,7 @@ public class GresharikiShop extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        manager.saveBalances();
+        // Баланс теперь хранится в Vault/EssentialsX — сохранять нечего
     }
 
     @Override
@@ -31,7 +39,7 @@ public class GresharikiShop extends JavaPlugin {
         switch (cmd.getName().toLowerCase()) {
             case "shop" -> ShopGUI.openSell(p, manager);
             case "balance" -> p.sendMessage("\u00A76[Магазин] \u00A7fВаш баланс: \u00A7e"
-                    + ShopManager.formatMoney(manager.getBalance(p.getUniqueId())) + " \u00A7fмонет.");
+                    + EconomyHook.format(EconomyHook.get(p)) + " \u00A7fмонет.");
         }
         return true;
     }
