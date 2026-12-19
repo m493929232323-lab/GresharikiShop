@@ -1,5 +1,6 @@
 package ru.greshariki.shop;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -79,7 +80,7 @@ public class ShopManager {
                 continue;
             }
             if (amount > 0) {
-                EconomyHook.deposit(id, amount);
+                EconomyHook.add(Bukkit.getOfflinePlayer(id), amount);
                 migrated++;
             }
         }
@@ -94,15 +95,15 @@ public class ShopManager {
     }
 
     public double getBalance(UUID id) {
-        return EconomyHook.getBalance(id);
+        return EconomyHook.get(Bukkit.getOfflinePlayer(id));
     }
 
     public void deposit(UUID id, double amount) {
-        EconomyHook.deposit(id, amount);
+        EconomyHook.add(Bukkit.getOfflinePlayer(id), amount);
     }
 
     public boolean withdraw(UUID id, double amount) {
-        return EconomyHook.withdraw(id, amount);
+        return EconomyHook.take(Bukkit.getOfflinePlayer(id), amount);
     }
 
     public static String formatMoney(double v) {
