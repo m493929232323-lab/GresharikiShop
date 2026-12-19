@@ -7,9 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,14 +18,11 @@ public class ShopManager {
     private final GresharikiShop plugin;
     private final Map<Material, Double> sellPrices = new LinkedHashMap<>();
     private final Map<Material, Double> buyPrices = new LinkedHashMap<>();
-    private final Map<UUID, Double> balances = new HashMap<>();
-    private final File balancesFile;
 
     public ShopManager(GresharikiShop plugin) {
         this.plugin = plugin;
-        this.balancesFile = new File(plugin.getDataFolder(), "balances.yml");
         loadPrices(plugin.getConfig());
-        loadBalances();
+        migrateOldBalances();
     }
 
     private void loadPrices(FileConfiguration cfg) {
@@ -65,46 +60,49 @@ public class ShopManager {
         return new ArrayList<>(buyPrices.keySet());
     }
 
-    // ---------- баланс ----------
+    // ---------- баланс: теперь через Vault ----------
 
-    public void loadBalances() {
-        balances.clear();
+    /** Разовый перенос старой копилки balances.yml в Vault. */
+    private void migrateOldBalances() {
+        File balancesFile = new File(plugin.getDataFolder(), "balances.yml");
         if (!balancesFile.exists()) return;
+
         YamlConfiguration y = YamlConfiguration.loadConfiguration(balancesFile);
+        int migrated = 0;
         for (String key : y.getKeys(false)) {
+            UUID id;
+            double amount;
             try {
-                balances.put(UUID.fromString(key), y.getDouble(key));
-            } catch (IllegalArgumentException ignored) {
+                id = UUID.fromString(key);
+                amount = y.getDouble(key);
+            } catch (IllegalArgumentException e) {
+                continue;
+            }
+            if (amount > 0) {
+                EconomyHook.deposit(id, amount);
+                migrated++;
             }
         }
-    }
 
-    public void saveBalances() {
-        YamlConfiguration y = new YamlConfiguration();
-        for (Map.Entry<UUID, Double> en : balances.entrySet()) {
-            y.set(en.getKey().toString(), en.getValue());
-        }
-        try {
-            y.save(balancesFile);
-        } catch (IOException e) {
-            plugin.getLogger().warning("Не удалось сохранить balances.yml: " + e.getMessage());
+        File done = new File(plugin.getDataFolder(), "balances.yml.migrated");
+        if (balancesFile.renameTo(done)) {
+            plugin.getLogger().info("Старая копилка перенесена в Vault: игроков " + migrated
+                    + ". Файл переименован в balances.yml.migrated");
+        } else {
+            plugin.getLogger().warning("Не удалось переименовать balances.yml после миграции.");
         }
     }
 
     public double getBalance(UUID id) {
-        return balances.getOrDefault(id, 0.0);
+        return EconomyHook.getBalance(id);
     }
 
     public void deposit(UUID id, double amount) {
-        balances.put(id, getBalance(id) + amount);
-        saveBalances();
+        EconomyHook.deposit(id, amount);
     }
 
     public boolean withdraw(UUID id, double amount) {
-        if (getBalance(id) < amount) return false;
-        balances.put(id, getBalance(id) - amount);
-        saveBalances();
-        return true;
+        return EconomyHook.withdraw(id, amount);
     }
 
     public static String formatMoney(double v) {
