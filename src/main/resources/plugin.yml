@@ -1,0 +1,19 @@
+name: GresharikiShop
+version: 1.0.0
+main: ru.greshariki.shop.GresharikiShop
+api-version: '1.20'
+author: Greshariki
+description: Магазин Greshariki — продажа и покупка предметов за монеты
+
+commands:
+  shop:
+    description: Открывает магазин Greshariki
+    usage: /shop
+  balance:
+    description: Показывает ваш баланс
+    usage: /balance
+
+permissions:
+  gresharikishop.use:
+    description: Доступ к магазину
+    default: true

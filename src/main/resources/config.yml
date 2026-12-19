@@ -1,0 +1,65 @@
+# ============================================
+#  GresharikiShop — цены магазина
+#  Цена указана в монетах за 1 штуку.
+#  Имена предметов — стандартные названия Minecraft (COAL, DIAMOND, ...).
+#  Список всех названий: https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
+#  Порядок в меню = порядок в этом списке.
+# ============================================
+
+prices:
+  sell:
+    # --- руды и слитки ---
+    COAL: 3
+    RAW_COPPER: 2
+    COPPER_INGOT: 3
+    RAW_IRON: 5
+    IRON_INGOT: 6
+    RAW_GOLD: 8
+    GOLD_INGOT: 10
+    LAPIS_LAZULI: 4
+    REDSTONE: 2
+    QUARTZ: 5
+    DIAMOND: 25
+    EMERALD: 20
+    ANCIENT_DEBRIS: 80
+    NETHERITE_SCRAP: 60
+    # --- "мусор" из шахты ---
+    COBBLESTONE: 1
+    DIRT: 1
+    GRAVEL: 1
+    # --- дроп с мобов ---
+    ROTTEN_FLESH: 1
+    BONE: 3
+    STRING: 2
+    GUNPOWDER: 4
+    SLIME_BALL: 5
+    ENDER_PEARL: 15
+    GOLD_NUGGET: 1
+    IRON_NUGGET: 1
+    # --- фермерство ---
+    WHEAT: 2
+    CARROT: 2
+    POTATO: 2
+    BEEF: 4
+    PORKCHOP: 4
+    CHICKEN: 3
+    OAK_LOG: 2
+
+  buy:
+    # --- стройматериалы ---
+    OAK_PLANKS: 2
+    TORCH: 2
+    STONE: 3
+    GLASS: 4
+    OAK_STAIRS: 6
+    IRON_BLOCK: 55
+    GOLD_BLOCK: 95
+    # --- утилиты ---
+    ENDER_PEARL: 30
+    EXPERIENCE_BOTTLE: 20
+    SADDLE: 120
+    NAME_TAG: 80
+    ANVIL: 90
+    ENCHANTING_TABLE: 220
+    GOLDEN_APPLE: 150
+    SHULKER_BOX: 500
